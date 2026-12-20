@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendWise AI — Natural-Language Expense & Split Assistant</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-badge">₹</div>
+        <div>
+          <h1>SpendWise AI</h1>
+          <p class="subtitle">Voice &amp; Natural-Language Expense Tracker</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="ai-status-pill" class="status-pill loading" title="In-browser Neural AI status">
+          <span class="dot"></span>
+          <span id="ai-status-text">Initializing Local AI...</span>
+        </div>
+        <button id="theme-toggle" class="btn btn-ghost" title="Toggle Dark/Light Theme">🌙</button>
+        <button id="settings-btn" class="btn btn-ghost" title="AI & Currency Settings">⚙️ AI Settings</button>
+      </div>
+    </header>
+
+    <!-- Main Input Card -->
+    <section class="card input-card">
+      <div class="card-header">
+        <h2>Log Expenses Naturally</h2>
+        <div class="quick-actions">
+          <button id="demo-btn" class="btn btn-sm btn-outline">Load Sample Day</button>
+          <button id="voice-btn" class="btn btn-sm btn-outline" title="Speak your expenses">🎙️ Voice Input</button>
+        </div>
+      </div>
+
+      <textarea
+        id="expense-input"
+        rows="3"
+        placeholder="Try: Paid 180 for auto to office, 450 groceries via UPI, 1200 dinner split with Rahul and Priya, and 85 coffee"
+      ></textarea>
+
+      <div class="input-footer">
+        <div class="hint-text">
+          Tip: Separate multiple items with commas. Add <code>split with Name1 and Name2</code> for shared bills.
+        </div>
+        <button id="parse-btn" class="btn btn-primary">
+          <span id="parse-btn-text">✨ Analyze &amp; Add</span>
+        </button>
+      </div>
+      <div id="parse-feedback" class="feedback hidden"></div>
+    </section>
+
+    <!-- Summary KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Logged</span>
+        <strong id="kpi-total" class="kpi-value">₹0</strong>
+        <span id="kpi-count" class="kpi-sub">0 transactions</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Your Net Share</span>
+        <strong id="kpi-net" class="kpi-value">₹0</strong>
+        <span class="kpi-sub">After deducting splits</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Owed to You</span>
+        <strong id="kpi-owed" class="kpi-value accent-green">₹0</strong>
+        <span id="kpi-splits-count" class="kpi-sub">0 shared bills</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Top Category</span>
+        <strong id="kpi-top-cat" class="kpi-value">—</strong>
+        <span id="kpi-top-amt" class="kpi-sub">₹0 spent</span>
+      </div>
+    </section>
+
+    <!-- Two Column Analytics + AI Coach -->
+    <section class="two-col">
+      <!-- Category Breakdown -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Category Breakdown</h2>
+          <span class="badge">AI Categorized</span>
+        </div>
+        <div id="category-chart" class="chart-container">
+          <p class="empty-state">Add an expense to see category analytics.</p>
+        </div>
+      </div>
+
+      <!-- AI Insights & Semantic Q&A -->
+      <div class="card">
+        <div class="card-header">
+          <h2>AI Spending Insights &amp; Search</h2>
+          <span id="mode-badge" class="badge">Local Neural AI</span>
+        </div>
+
+        <div id="insights-box" class="insights-box">
+          <p class="empty-state">Insights will appear once you log expenses.</p>
+        </div>
+
+        <div class="search-row">
+          <input
+            type="text"
+            id="semantic-search"
+            placeholder="Semantic search (e.g., 'morning caffeine' or 'commute')"
+          />
+          <button id="clear-search-btn" class="btn btn-sm btn-ghost hidden">Clear</button>
+        </div>
+
+        <div id="ask-ai-row" class="search-row">
+          <input
+            type="text"
+            id="ai-question"
+            placeholder="Ask AI Coach (requires Gemini key in Settings)..."
+          />
+          <button id="ask-ai-btn" class="btn btn-sm btn-primary">Ask</button>
+        </div>
+        <div id="ai-answer-box" class="ai-answer hidden"></div>
+      </div>
+    </section>
+
+    <!-- Expense Ledger -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Expense Ledger</h2>
+        <div class="quick-actions">
+          <select id="filter-category" class="select-sm">
+            <option value="ALL">All Categories</option>
+          </select>
+          <button id="export-csv-btn" class="btn btn-sm btn-outline">⬇ Export CSV</button>
+          <button id="clear-all-btn" class="btn btn-sm btn-danger-outline">Clear All</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="ledger-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category (AI)</th>
+              <th>Method</th>
+              <th>Total</th>
+              <th>Your Share / Split</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body">
+            <tr>
+              <td colspan="7" class="empty-state">No expenses logged yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        <strong>SpendWise AI</strong> — 100% Client-Side Privacy. Your expenses never leave your browser unless you enable optional Gemini BYOK mode.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content card">
+      <div class="card-header">
+        <h2>AI &amp; App Settings</h2>
+        <button id="close-settings-btn" class="btn btn-ghost">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="currency-select">Currency Symbol</label>
+        <select id="currency-select">
+          <option value="₹">INR (₹)</option>
+          <option value="$">USD ($)</option>
+          <option value="€">EUR (€)</option>
+          <option value="£">GBP (£)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="gemini-key-input">Optional Google Gemini API Key (BYOK)</label>
+        <input
+          type="password"
+          id="gemini-key-input"
+          placeholder="AIza... (stored only in your browser localStorage)"
+        />
+        <small>Leave blank to use 100% free, offline-capable Local Neural AI (Transformers.js).</small>
+      </div>
+      <div class="form-group">
+        <label for="gemini-model-select">Gemini Model (when key is set)</label>
+        <select id="gemini-model-select">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="clear-key-btn" class="btn btn-danger-outline">Remove Key</button>
+        <button id="save-settings-btn" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
